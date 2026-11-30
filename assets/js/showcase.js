@@ -1,0 +1,157 @@
+// Vistori Visuals — showcase (first screen)
+// Scroll story: the camera pushes into the open eye on the first "i", the orange pupil
+// turns into a round window onto the video, and the video fills the screen and stays
+// full bleed as a looping intro reel, with the studio headline and a glass card.
+// Also: living wordmark eyes and the letter reveal.
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  $('yr').textContent = new Date().getFullYear();
+
+  /* ---------- letter reveal setup ---------- */
+  document.querySelectorAll('#wordmark .m > span').forEach((el, i) => { el.style.transitionDelay = (0.1 + i * 0.07) + 's'; });
+  document.querySelectorAll('#wordmark .eye').forEach((el, i) => { el.style.transitionDelay = (0.75 + i * 0.12) + 's'; });
+  const tagline = $('tagline');
+  [...tagline.childNodes].forEach(node => {
+    if (node.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(' '); return; }
+        const w = document.createElement('span'); w.className = 'w';
+        const s = document.createElement('span'); s.textContent = part; w.append(s); frag.append(w);
+      });
+      node.replaceWith(frag);
+    } else if (node.nodeName === 'EM') {
+      const w = document.createElement('span'); w.className = 'w';
+      const s = document.createElement('span'); node.replaceWith(w); s.append(node); w.append(s);
+    }
+  });
+  tagline.querySelectorAll('.w > span').forEach((el, i) => { el.style.transitionDelay = (0.55 + i * 0.06) + 's'; });
+
+  /* ---------- wordmark eyes ---------- */
+  const eyeOpen = $('eyeOpen'), eyePupil = $('eyePupil');
+  let mx = innerWidth / 2, my = innerHeight / 2, p = 0;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  function blink() {
+    if (p > 0.002) return;                       // never blink mid-zoom
+    eyeOpen.classList.add('shut');
+    setTimeout(() => eyeOpen.classList.remove('shut'), 130);
+  }
+  if (!reduce) (function loop() { setTimeout(() => { blink(); loop(); }, 2600 + Math.random() * 3200); })();
+
+  /* ---------- background reel ---------- */
+  // A muted, looping intro reel. To swap it, replace assets/video/bg-reel.mp4.
+  const screen = $('screen'), video = $('showVideo'), tc = $('showTc'), reelBar = $('reelBar');
+  let ready = false, inView = true;
+  function play() { if (ready && inView) video.play().catch(() => {}); }
+  const work = $('work');
+  addEventListener('vistori:ready', () => { ready = true; play(); });
+  new IntersectionObserver(es => es.forEach(en => { inView = en.isIntersecting; if (inView) play(); else video.pause(); })).observe(work);
+
+  /* ---------- scroll story ---------- */
+  const stage = $('stage'), wordmark = $('wordmark'), final = $('final');
+  const introSide = $('introSide'), hint = $('scrollHint'), nav = $('nav');
+  const firstI = eyeOpen.parentElement;
+  // where the pupil sits inside the wordmark when it's untransformed (pupil centred at 72,50)
+  let origin = { x: 0, y: 0, sx: 0, sy: 0 }, eyeW = 100;
+  function measure() {
+    wordmark.style.transform = 'none';
+    const w = wordmark.getBoundingClientRect(), r = firstI.getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(wordmark).fontSize);
+    eyeW = 0.24 * fs;
+    const eyeLeft = r.left + r.width / 2 - eyeW / 2, eyeTop = r.top + 0.145 * fs;
+    const sr = stage.getBoundingClientRect();
+    const px = eyeLeft + eyeW * (64 / 126), py = eyeTop + 0.14 * fs * (34 / 70);
+    // x/y: pupil inside the wordmark (transform origin); sx/sy: pupil inside the stage
+    origin = { x: px - w.left, y: py - w.top, sx: px - sr.left, sy: py - sr.top };
+    wordmark.style.transformOrigin = `${origin.x}px ${origin.y}px`;
+  }
+  addEventListener('resize', measure); addEventListener('load', measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+  measure();
+
+  // phases along the section's scroll (0..1)
+  const ZOOM_END = 0.55, OPEN_END = 0.78, LAND = 0.82;
+  let pcx = 72, pcy = 50;
+
+  function frame() {
+    const range = work.offsetHeight - innerHeight;
+    p = clamp((scrollY - work.offsetTop) / range);
+    const vw = stage.clientWidth, vh = stage.clientHeight;
+    nav.classList.toggle('solid', scrollY > work.offsetTop + work.offsetHeight - 80);   // clear over the video, solid after
+
+    // intro copy leaves as soon as you scroll
+    const intro = 1 - clamp(p / 0.05);
+    introSide.style.opacity = hint.style.opacity = intro;
+    introSide.style.visibility = hint.style.visibility = intro ? 'visible' : 'hidden';
+
+    // pupil: follows the cursor at rest, centres itself once the dolly starts
+    const e0 = eyeOpen.getBoundingClientRect();
+    let tx = 72, ty = 50;
+    if (p < 0.002) {
+      tx = 72 + clamp((mx - (e0.left + e0.width / 2)) / 400, -1, 1) * 20;
+      ty = 50 + clamp((my - (e0.top + e0.height / 2)) / 400, -1, 1) * 7;
+    }
+    pcx += (tx - pcx) * (p > 0.002 ? 0.3 : 0.15); pcy += (ty - pcy) * (p > 0.002 ? 0.3 : 0.15);
+    eyePupil.setAttribute('cx', pcx.toFixed(2)); eyePupil.setAttribute('cy', pcy.toFixed(2));
+
+    const stageR = stage.getBoundingClientRect();
+
+    if (reduce) {
+      // no camera move: crossfade wordmark -> full-screen video
+      wordmark.style.opacity = 1 - clamp(p / 0.2);
+      placeScreen(0, 0, vw, vh, 'none');
+      screen.style.opacity = clamp((p - 0.15) / 0.15);
+    } else {
+      // 1) dolly into the pupil: pupil moves to screen centre while everything scales up
+      const z = ease(clamp(p / ZOOM_END));
+      const sMax = (vw * 1.7) / eyeW;
+      const dx = vw / 2 - origin.sx, dy = vh / 2 - origin.sy;
+      wordmark.style.transform = `translate(${(dx * z).toFixed(1)}px, ${(dy * z).toFixed(1)}px) scale(${Math.pow(sMax, z).toFixed(4)})`;
+      wordmark.style.opacity = 1 - clamp((p - OPEN_END + 0.04) / 0.06);
+      wordmark.style.visibility = p > OPEN_END + 0.03 ? 'hidden' : 'visible';
+
+      // the pupil is a window onto the video
+      const pr = eyePupil.getBoundingClientRect();
+      const cx = pr.left + pr.width / 2 - stageR.left, cy = pr.top + pr.height / 2 - stageR.top;
+      const portal = clamp((p - 0.008) / 0.08);
+      screen.style.opacity = portal;
+      eyePupil.style.opacity = 1 - portal;          // orange pupil hands over to the video window
+
+      if (p < OPEN_END) {
+        // 2) the window opens until the video fills the screen
+        const o = ease(clamp((p - ZOOM_END) / (OPEN_END - ZOOM_END)));
+        const cover = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) + 2;
+        const R = lerp(pr.width / 2, cover, o);
+        placeScreen(0, 0, vw, vh, `circle(${R.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`);
+      } else {
+        // 3) through: the video stays full bleed
+        placeScreen(0, 0, vw, vh, 'none');
+      }
+    }
+
+    // landed: headline, description, buttons and the card come in
+    const landed = p >= LAND || (reduce && p > 0.3);
+    final.classList.toggle('on', landed);
+
+    // reel progress + timecode
+    const d = video.duration || 0, t = video.currentTime || 0;
+    if (d) reelBar.style.transform = `scaleX(${clamp(t / d)})`;
+    const fr = Math.floor(t * 24);
+    tc.textContent = `00:00:${pad(Math.floor(fr / 24))}:${pad(fr % 24)}`;
+
+    requestAnimationFrame(frame);
+  }
+  function placeScreen(l, t, w, h, clip) {
+    const st = screen.style;
+    st.left = l.toFixed(1) + 'px'; st.top = t.toFixed(1) + 'px';
+    st.width = w.toFixed(1) + 'px'; st.height = h.toFixed(1) + 'px';
+    st.clipPath = clip;
+  }
+  requestAnimationFrame(frame);
+})();
