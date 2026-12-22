@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://vistorivisuals.com/sitemap.xml
