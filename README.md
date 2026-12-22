@@ -39,7 +39,7 @@ The headline, description, buttons and the "What we make" card are in the `#work
 - `index.html`: home (eye loader, scroll into the eye, studio intro, client logos, Selected work, contact)
 - `about.html`: About (opening film, who we are, our story, how we work with the blockout ↔ final slider, a note from our creative director, client logos, contact)
 - `assets/css/site.css`: styles shared by both pages
-- `assets/js/work.js`: the Selected work grid (hover previews, click to watch with sound)
+- `assets/js/work.js`: the Selected work overview (all films at once with short silent previews, click to watch with sound)
 
 ## Adding a project to Selected work
-In `index.html`, copy one `<figure class="work-card">` block inside `.work-grid`, then change the video, poster, title and the line under it. Add `<span class="tag">Spec ad</span>` for unofficial concepts for real brands. Cards with class `small` sit three to a row; the others two to a row.
+In `index.html`, copy one `<figure class="work-card">` block inside `.work-grid`, then change the video, poster, title and the line under it. `data-video` is the full film; `data-src` is a short silent preview (about 6 to 8 seconds, 854×480) in `assets/video/previews/`. Add `<span class="tag">Spec ad</span>` for unofficial concepts for real brands. Add the class `vert` for upright 9:16 films and keep those last. The desktop layout is made for four wide films and two upright ones.

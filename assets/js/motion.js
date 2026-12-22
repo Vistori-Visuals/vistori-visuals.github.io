@@ -27,7 +27,6 @@ window.vvMotion = true;
     stars.push(s.firstChild);
   };
   star($('#work .head')); star($('.statement .wrap')); star($('.page-hero')); star($('#contact'));
-  $$('.work-card.vert').forEach(c => star(c));
 
   // Little films for the service tiles and the process steps
   const S = (x, y, r, c, cls = '') => `<g transform="translate(${x - r} ${y - r}) scale(${r / 50})"><path class="${cls}" d="${starPath}" fill="${c}"/></g>`;
@@ -119,7 +118,7 @@ window.vvMotion = true;
   };
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.section-title,#contact h2,.page-hero h1,.about-hero h1').forEach(h => { n = 0; split(h, 'w'); h.classList.add('split'); io.observe(h); });
-  ['.tiles .tile', '.steps li', '.post-card', '.faq .qa', '.founder figure'].forEach(s => $$(s).forEach((el, i) => {
+  ['.work-card', '.tiles .tile', '.steps li', '.post-card', '.faq .qa', '.founder figure'].forEach(s => $$(s).forEach((el, i) => {
     el.classList.add('rise'); el.style.setProperty('--n', s === '.faq .qa' ? 0 : i % 3); io.observe(el);
   }));
   ['.statement .big', '.page-hero .dek', '#work .lede', '.work-filter', '.contact-row'].forEach(s => $$(s).forEach(el => { el.classList.add('rise'); io.observe(el); }));
@@ -137,7 +136,7 @@ window.vvMotion = true;
   });
 
   /* ---------- everything that follows the scroll ---------- */
-  const cards = $$('.work-card'), rows = $$('.slogan .row'), slogan = $('.slogan');
+  const rows = $$('.slogan .row'), slogan = $('.slogan');
   const grow = $$('.compare,.cover img'), track = $('.logo-marquee .track');
   const article = $('article');
   let bar = null;
@@ -156,15 +155,6 @@ window.vvMotion = true;
     // logo strip speeds up with the scroll
     const a = track && track.getAnimations && track.getAnimations()[0];
     if (a) a.playbackRate = 1 + Math.min(6, Math.abs(vel) * .16);
-
-    // each card settles back as the next one slides over it
-    const vis = cards.filter(c => !c.hidden);
-    const tops = vis.map(c => c.getBoundingClientRect().top);
-    vis.forEach((c, i) => {
-      const q = i < vis.length - 1 ? clamp((vh - tops[i + 1]) / (vh - 90)) : 0;
-      c.style.setProperty('--shrink', (1 - q * .07).toFixed(4));
-      c.style.setProperty('--shade', (q * .45).toFixed(3));
-    });
 
     if (slogan) {
       const r = slogan.getBoundingClientRect();
