@@ -128,13 +128,12 @@ button{font:inherit;color:inherit}
 
 /* logos */
 .logos{padding:clamp(30px,3.2vw,48px) 0 clamp(36px,3.8vw,56px);overflow:hidden;background:var(--b);color:var(--k)}
-.logos p{margin-bottom:26px;font-weight:500}
-.track{display:flex;width:max-content;animation:drift 46s linear infinite}
+.logos p{margin-bottom:26px;font-weight:500;text-align:center}
+.track{display:flex;width:max-content;animation:drift 29s linear infinite}
 .track div{display:flex;align-items:center;gap:clamp(44px,6vw,92px);padding-right:clamp(44px,6vw,92px)}
 .track img{width:auto;max-width:none;height:36px}
 .track .lg-gamesberry{height:62px}.track .lg-ewg,.track .lg-ddims{height:46px}.track .lg-tedsis{height:28px}
-.logos:hover .track{animation-play-state:paused}
-@keyframes drift{to{transform:translateX(-50%)}}
+@keyframes drift{to{transform:translateX(-25%)}}
 
 /* ---------- work ---------- */
 .work .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:clamp(40px,5vw,72px)}
