@@ -74,14 +74,13 @@
     dlg.addEventListener('close', () => { pv.pause(); pv.removeAttribute('src'); pv.load(); run(); });
   }
 
-  // Home: the Design door deals one piece after another
+  // Home: the Design door shows three pieces at a time, all of each one, and moves the next one up
   const deck = $$('.deck .card');
   if (deck.length) {
     let at = 0; const n = deck.length;
     const lay = () => deck.forEach((c, i) => {
-      let p = (i - at + n) % n; if (p > n / 2) p -= n;
-      c.style.setProperty('--p', p); c.style.setProperty('--s', p ? .9 : 1);
-      c.style.visibility = Math.abs(p) > 1.5 ? 'hidden' : 'visible';
+      const p = (i - at + n) % n;
+      c.dataset.slot = p < 3 ? p : p === n - 1 ? 'out' : 'in';
     });
     lay();
     if (!reduce) setInterval(() => { if (!document.hidden) { at = (at + 1) % n; lay(); } }, 2800);
