@@ -192,7 +192,13 @@ button{font:inherit;color:inherit}
 .pick .btn{justify-self:start;margin-top:10px}
 .pick .d .btn{background:var(--k);color:var(--b)}.pick .d .btn:hover{background:var(--b);color:var(--k)}
 .pick .c .btn:hover{background:var(--b);color:var(--k)}
-@media (max-width:860px){.pick{grid-template-columns:1fr}.pick article{display:block}.pick dl{display:block}.pick dl div{grid-template-columns:1fr}.pick .mark{font-size:22vw}.pick .cost{font-size:min(9vw,56px)}}
+.pick .carte{grid-column:1/-1;grid-row:auto;grid-template-rows:none;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:18px clamp(28px,4vw,64px);box-shadow:inset 0 0 0 3px var(--o)}
+.carte h3{font:800 clamp(34px,3.6vw,56px)/1 var(--serif);letter-spacing:-.03em}
+.pick .carte .cost{padding:0;font-size:clamp(34px,3.6vw,56px)}
+.carte .say{font-size:clamp(17px,1.35vw,20px);line-height:1.4;font-weight:500;max-width:24em}
+.pick .carte .btn{margin:0}
+@media (max-width:1180px){.pick .carte{grid-template-columns:auto minmax(0,1fr)}}
+@media (max-width:860px){.pick{grid-template-columns:1fr}.pick article{display:block}.pick dl{display:block}.pick dl div{grid-template-columns:1fr}.pick .mark{font-size:22vw}.pick .cost{font-size:min(9vw,56px)}.pick .carte h3{font-size:min(11vw,56px)}.pick .carte .cost{padding:18px 0 16px}.pick .carte .btn{margin-top:22px}}
 
 /* ---------- contact ---------- */
 .contact{overflow:hidden}
@@ -254,6 +260,9 @@ footer nav a{color:var(--b);text-decoration:none;padding:8px 0}footer nav a:hove
 .plan ul{font-size:clamp(18px,1.5vw,22px);line-height:1.35;font-weight:500}
 .plan li{padding:13px 0;border-top:2px solid currentColor}
 .plan .btn{margin-top:22px}
+.plan.few{margin-top:clamp(56px,6vw,96px);padding-top:clamp(40px,4.5vw,68px);position:relative}
+.plan.few::before{content:"";position:absolute;top:0;left:var(--g);right:var(--g);border-top:3px solid var(--k)}
+.plan.few .sum{font-size:clamp(56px,7vw,112px)}
 @media (max-width:860px){.plan{grid-template-columns:1fr}.plan .sum{font-size:22vw}}
 
 /* ---------- cinema page ---------- */
