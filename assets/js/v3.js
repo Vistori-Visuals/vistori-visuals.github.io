@@ -52,15 +52,18 @@
   loops.forEach(v => io.observe(v));
   document.addEventListener('visibilitychange', run);
 
-  // Player: a click opens the full film with sound, the arrows step through the rest
+  // Viewer: a click opens the full film with sound, or the full picture; the arrows step through the rest
   const cards = $$('.film-card');
   if (dlg && cards.length) {
-    const pv = $('video', dlg), t = $('.pbar b'), m = $('.pbar span'); let now = 0;
+    const pv = $('video', dlg), pi = $('img', dlg), t = $('.pbar b'), m = $('.pbar span'); let now = 0;
     const show = i => {
       now = (i + cards.length) % cards.length; const c = cards[now];
       dlg.classList.toggle('up', c.classList.contains('up'));
       t.textContent = $('h3', c).textContent; m.textContent = $('.meta', c).textContent;
-      pv.poster = $('img', c).src; pv.src = $('button', c).dataset.film; pv.play().catch(() => {});
+      const b = $('button', c), pic = b.dataset.still;
+      pi.hidden = !pic; pv.hidden = !!pic;
+      if (pic) { pv.pause(); pv.removeAttribute('src'); pv.load(); pi.src = pic; pi.alt = b.dataset.alt; }
+      else { pv.poster = $('img', c).src; pv.src = b.dataset.film; pv.play().catch(() => {}); }
     };
     cards.forEach((c, i) => $('button', c).addEventListener('click', () => { dlg.showModal(); show(i); run(); }));
     $('.prev', dlg).addEventListener('click', () => show(now - 1));
