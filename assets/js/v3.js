@@ -86,10 +86,10 @@
     if (!reduce) setInterval(() => { if (!document.hidden) { at = (at + 1) % n; lay(); } }, 2800);
   }
 
-  // Design page: the request queue. One job on the desk at a time.
+  // Design page: the request queue. Two jobs on the desk at a time, one stage apart.
   const q = $('.queue');
   if (q && !reduce) {
-    const wait = $('.wait ul', q), nowL = $('.now ul', q), done = $('.done ul', q), state = $('.now h3 span', q);
+    const wait = $('.wait ul', q), nowL = $('.now ul', q), done = $('.done ul', q), stage = (j, t) => { $('em', j).textContent = t; };
     const move = change => {
       const jobs = $$('.job', q), a = jobs.map(j => j.getBoundingClientRect());
       change();
@@ -99,18 +99,16 @@
         j.animate([{ transformOrigin: '0 0', transform: `translate(${a[i].left - b.left}px,${a[i].top - b.top}px)` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.16,1,.3,1)' });
       });
     };
-    const says = ['First draft', 'Your changes', 'Approved']; let s = 0, live = false, timer;
+    let approved = false, live = false, timer;
     const tick = () => {
-      if (++s < 3) { state.textContent = says[s]; }
+      if (!approved) stage(nowL.firstElementChild, 'Approved');
       else {
-        s = 0;
-        move(() => {
-          const old = nowL.firstElementChild, next = wait.firstElementChild;
-          done.prepend(old); nowL.append(next); if (done.children.length > 2) wait.append(done.lastElementChild);
-        });
-        state.textContent = says[0]; run();
+        const next = wait.firstElementChild; stage(next, 'First draft');
+        move(() => { done.prepend(nowL.firstElementChild); nowL.append(next); if (done.children.length > 2) wait.append(done.lastElementChild); });
+        stage(nowL.firstElementChild, 'Your changes'); run();
       }
-      timer = setTimeout(tick, s === 2 ? 1200 : 1900);
+      approved = !approved;
+      timer = setTimeout(tick, approved ? 1200 : 2600);
     };
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !live) { live = true; timer = setTimeout(tick, 1900); } else if (!e.isIntersecting) { live = false; clearTimeout(timer); } }, { threshold: .3 }).observe(q);
   }
